@@ -1,0 +1,35 @@
+/* ==============================
+   ESTRUCTURA GENERAL
+============================== */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.layout > .main-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+/* ==============================
+   NOTIFICACIONES
+
+   Deja espacio para el botón
+   flotante de WhatsApp.
+============================== */
+
+.Toastify__toast-container.store-toast-container {
+  bottom: 92px;
+  bottom: calc(
+    92px + env(safe-area-inset-bottom, 0px)
+  );
+}

@@ -1,0 +1,54 @@
+.whatsapp-checkout {
+  width: min(100% - 2rem, 31rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #d9ddd9;
+  border-radius: 1rem;
+  background: #fff;
+  color: #202822;
+  box-shadow: 0 1.25rem 4rem #17201940;
+}
+
+.whatsapp-checkout::backdrop { background: #101912a6; }
+
+.whatsapp-checkout-header,
+.whatsapp-checkout-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.whatsapp-checkout-header h2 { margin: 0; }
+.whatsapp-checkout-header button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #d9ddd9;
+  border-radius: .6rem;
+  background: #f7f8f5;
+  cursor: pointer;
+}
+
+.whatsapp-checkout label {
+  display: grid;
+  gap: .35rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+.whatsapp-checkout select,
+.whatsapp-checkout textarea {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid #bbc5bc;
+  border-radius: .55rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.whatsapp-checkout textarea { resize: vertical; }
+.whatsapp-checkout .cart-primary { width: 100%; }
