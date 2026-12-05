@@ -2,6 +2,10 @@
    PÁGINA DE BÚSQUEDA
 ============================== */
 
+.layout:has(> .main-content > .catalog-page) {
+  background-color: #f3edff;
+}
+
 .catalog-page {
   padding: 36px 0 48px;
 }
@@ -135,6 +139,11 @@
   background: var(--color-bg, #fafaf8);
 
   text-align: center;
+}
+
+.catalog-page .catalog-toolbar,
+.catalog-page .catalog-message {
+  background: #fff;
 }
 
 .catalog-message p {

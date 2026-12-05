@@ -14,6 +14,10 @@
   font-display: swap;
 }
 
+.layout:has(> .main-content > .home-page:not([hidden])) {
+  background-color: #f3edff;
+}
+
 .home-page {
   --home-font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
   font-family: "DM Sans", var(--font-main);

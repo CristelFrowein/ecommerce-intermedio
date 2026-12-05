@@ -78,7 +78,7 @@
 
   border: 1px solid var(--color-primary, #6b705c);
   border-radius: 10px;
-  background: var(--color-bg, #fafaf8);
+  background: #f3edff;
   overflow: hidden;
 
   transition: box-shadow 0.18s ease;

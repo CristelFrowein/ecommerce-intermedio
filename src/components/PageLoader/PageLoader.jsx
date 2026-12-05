@@ -1,3 +1,5 @@
+import "./PageLoader.css"
+
 function PageLoader({ compact = false, label = "Cargando página" }) {
   return (
     <div
