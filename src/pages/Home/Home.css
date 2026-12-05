@@ -291,6 +291,11 @@
   pointer-events: none;
 }
 
+.home-featured .product-card {
+  border-color: #d8cde8;
+  background: #fcfaf6;
+}
+
 .home-featured .product-card .product-image {
   aspect-ratio: 1.14 / 1;
 }
