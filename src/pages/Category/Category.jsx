@@ -34,16 +34,16 @@ function Category() {
     String(slug || "").replace(/-/g, " ")
 
   return (
-    <main className="category-page container">
-      <h1 className="category-title">
-        {categoryTitle}
-      </h1>
-
-      <CatalogResults
-        category={slug}
-        emptyMessage="No hay productos disponibles en esta categoría."
-      />
-    </main>
+    <CatalogResults
+      category={slug}
+      emptyMessage="No hay productos disponibles en esta categoría."
+      renderLayout={content => (
+        <main className="category-page container">
+          <h1 className="category-title">{categoryTitle}</h1>
+          {content}
+        </main>
+      )}
+    />
   )
 }
 

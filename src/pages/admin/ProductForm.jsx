@@ -1,6 +1,7 @@
 import ProductCommerceFields from "./ProductCommerceFields"
 import { productCommerceFields } from "../../utils/productCommerce"
 import { useState } from "react"
+import { FiArrowLeft, FiImage, FiPlus, FiX } from "react-icons/fi"
 
 import {
   writeBatch,
@@ -21,6 +22,32 @@ import {
 import ProductCategorySelect from "./ProductCategorySelect"
 
 import "./ProductForm.css"
+
+function PrimaryImagePreview({ url, name }) {
+  const [failed, setFailed] = useState(false)
+  let previewUrl = ""
+
+  try {
+    previewUrl = normalizeProductImages([url])[0] || ""
+  } catch {
+    // Wait until the URL is complete before requesting a preview.
+  }
+
+  if (previewUrl && !failed) {
+    return (
+      <div className="product-create-preview">
+        <img src={previewUrl} alt={name || "Imagen principal del producto"} onError={() => setFailed(true)} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="product-create-preview product-create-preview-empty">
+      <FiImage aria-hidden="true" />
+      <p>{failed ? "No se pudo cargar la imagen. Revisá el enlace." : "Pegá el enlace para ver la imagen."}</p>
+    </div>
+  )
+}
 
 function ProductForm({ onBack }) {
   const emptyProduct = {
@@ -228,274 +255,135 @@ function ProductForm({ onBack }) {
 
   return (
     <div className="product-form-page">
-      <div className="product-form-header">
+      <header className="product-form-header">
         <div>
           <h2>Agregar productos</h2>
-          <p>
-            Creá uno o varios productos para tu catálogo
-          </p>
+          <p>Creá uno o varios productos para tu catálogo.</p>
         </div>
 
-        <button
-          type="button"
-          className="product-form-back"
-          onClick={onBack}
-          disabled={uploading}
-        >
-          ← Volver
+        <button type="button" className="product-form-back" onClick={onBack} disabled={uploading}>
+          <FiArrowLeft aria-hidden="true" />
+          Volver
         </button>
-      </div>
+      </header>
 
-      <form
-        className="products-create-form"
-        onSubmit={handleSubmit}
-      >
+      <form className="products-create-form" onSubmit={handleSubmit}>
         <div className="products-create-list">
           {products.map((product, index) => (
-            <article
-              key={index}
-              className="product-create-card"
-            >
-              <div className="product-create-header">
-                <div>
-                  <span className="product-create-number">
-                    Producto {index + 1}
-                  </span>
-                  <h3>Nuevo producto</h3>
-                </div>
-
+            <article key={index} className="product-create-card">
+              <header className="product-create-header">
+                <h3>{products.length === 1 ? "Nuevo producto" : `Producto ${index + 1}`}</h3>
                 {products.length > 1 && (
-                  <button
-                    type="button"
-                    className="product-remove"
-                    disabled={uploading}
-                    onClick={() =>
-                      handleRemoveProduct(index)
-                    }
-                  >
-                    × Quitar
+                  <button type="button" className="product-form-remove" disabled={uploading}
+                    aria-label={`Quitar producto ${index + 1}`} onClick={() => handleRemoveProduct(index)}>
+                    <FiX aria-hidden="true" />
+                    Quitar
                   </button>
                 )}
-              </div>
+              </header>
 
-              <div className="product-create-fields">
-                <div className="product-create-field">
-                  <label>Nombre</label>
-                  <input
-                    type="text"
-                    value={product.name}
-                    placeholder="Ej: Mouse inalámbrico"
-                    onChange={event =>
-                      handleChange(
-                        index,
-                        "name",
-                        event.target.value
-                      )
-                    }
-                  />
+              <div className="product-create-layout">
+                <div className="product-create-details">
+                  <div className="product-create-field">
+                    <label htmlFor={`product-name-${index}`}>Nombre</label>
+                    <input id={`product-name-${index}`} type="text" value={product.name}
+                      placeholder="Ej. Set de marcadores pastel"
+                      onChange={event => handleChange(index, "name", event.target.value)} />
+                  </div>
+
+                  <div className="product-create-numbers">
+                    <div className="product-create-field">
+                      <label htmlFor={`product-price-${index}`}>Precio</label>
+                      <input id={`product-price-${index}`} type="number" min="0" step="0.01" inputMode="decimal"
+                        value={product.price} placeholder="Ej. 14900"
+                        onChange={event => handleChange(index, "price", event.target.value)} />
+                    </div>
+
+                    <div className="product-create-field">
+                      <label htmlFor={`product-stock-${index}`}>Stock</label>
+                      <input id={`product-stock-${index}`} type="number" min="0" step="1" inputMode="numeric"
+                        value={product.stock} placeholder="0"
+                        onChange={event => handleChange(index, "stock", event.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="product-create-field">
+                    <label htmlFor={`create-category-${index}`}>Categoría</label>
+                    <ProductCategorySelect searchable={categoryState.categories.length > 8}
+                      id={`create-category-${index}`} value={product.category} categoryState={categoryState}
+                      disabled={uploading} onChange={value => handleChange(index, "category", value)} />
+                  </div>
+
+                  <div className="product-create-field">
+                    <label htmlFor={`product-description-${index}`}>Descripción</label>
+                    <textarea id={`product-description-${index}`} rows="3" value={product.description}
+                      placeholder="Contá qué incluye el producto."
+                      onChange={event => handleChange(index, "description", event.target.value)} />
+                  </div>
                 </div>
 
-                <div className="product-create-field">
-                  <label>Precio</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={product.price}
-                    placeholder="Ej: 15000"
-                    onChange={event =>
-                      handleChange(
-                        index,
-                        "price",
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
+                <section className="product-create-images" aria-labelledby={`product-images-${index}`}>
+                  <h4 id={`product-images-${index}`}>Imágenes</h4>
+                  <div className="product-create-field">
+                    <label htmlFor={`primary-image-${index}`}>URL de imagen principal</label>
+                    <input type="url" id={`primary-image-${index}`} value={product.image} placeholder="https://..."
+                      autoCapitalize="none" spellCheck={false}
+                      onChange={event => handleChange(index, "image", event.target.value)} />
+                  </div>
 
-                <div className="product-create-field">
-                  <label
-                    htmlFor={`create-category-${index}`}
-                  >
-                    Categoría
-                  </label>
+                  <PrimaryImagePreview key={product.image.trim()} url={product.image} name={product.name} />
 
-                  <ProductCategorySelect
-                    searchable
-                    id={`create-category-${index}`}
-                    value={product.category}
-                    categoryState={categoryState}
-                    disabled={uploading}
-                    onChange={value =>
-                      handleChange(
-                        index,
-                        "category",
-                        value
-                      )
-                    }
-                  />
-                </div>
-
-                <ProductCommerceFields product={product} onChange={(field, value) => handleChange(index, field, value)} />
-                <div className="product-create-field">
-                  <label>Stock</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={product.stock}
-                    placeholder="0"
-                    onChange={event =>
-                      handleChange(
-                        index,
-                        "stock",
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
-
-                <div className="product-create-field product-create-field-full">
-                  <label htmlFor={`primary-image-${index}`}>URL de imagen principal</label>
-                  <input type="url" id={`primary-image-${index}`} value={product.image} placeholder="https://..."
-                    onChange={event => handleChange(index, "image", event.target.value)} />
-                </div>
-
-                <div className="product-create-field product-create-field-full">
-                  <label>Imágenes adicionales</label>
-
-                  <p className="product-images-help">
-                    Agregá las imágenes adicionales con sus enlaces.
-                  </p>
-
-                  {product.images.map(
-                    (image, imageIndex) => (
-                      <div
-                        key={imageIndex}
-                        className="product-image-row"
-                      >
-                        <input type="url" value={image} placeholder="https://..."
-                          aria-label={`URL de imagen adicional ${imageIndex + 1}`}
+                  {product.images.map((image, imageIndex) => (
+                    <div className="product-create-field" key={imageIndex}>
+                      <label htmlFor={`product-image-${index}-${imageIndex}`}>Imagen adicional {imageIndex + 1}</label>
+                      <div className="product-create-image-row">
+                        <input id={`product-image-${index}-${imageIndex}`} type="url" value={image}
+                          placeholder="https://..." autoCapitalize="none" spellCheck={false}
                           onChange={event => handleImageChange(index, imageIndex, event.target.value)} />
-
-                        <button
-                          type="button"
-                          className="product-image-remove"
-                          onClick={() =>
-                            handleRemoveImage(
-                              index,
-                              imageIndex
-                            )
-                          }
-                        >
-                          ×
+                        <button type="button" className="product-form-remove"
+                          aria-label={`Quitar imagen adicional ${imageIndex + 1}`}
+                          onClick={() => handleRemoveImage(index, imageIndex)}>
+                          <FiX aria-hidden="true" />
                         </button>
                       </div>
-                    )
-                  )}
+                    </div>
+                  ))}
 
-                  <button
-                    type="button"
-                    className="product-add-image"
-                    onClick={() =>
-                      handleAddImage(index)
-                    }
-                  >
-                    ＋ Agregar otra imagen
+                  <button type="button" className="product-form-secondary" onClick={() => handleAddImage(index)}>
+                    <FiPlus aria-hidden="true" />
+                    Agregar otra imagen
                   </button>
-                </div>
-
-                <div className="product-create-field product-create-field-full">
-                  <label>Descripción</label>
-
-                  <textarea
-                    value={product.description}
-                    rows="4"
-                    placeholder="Escribí una descripción general del producto..."
-                    onChange={event =>
-                      handleChange(
-                        index,
-                        "description",
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
+                </section>
               </div>
 
-
-              <div className="product-create-field product-status-field">
-                <label>Estado</label>
-
-                <label className="product-create-active">
-                  <input
-                    type="checkbox"
-                    checked={product.active !== false}
-                    onChange={event =>
-                      handleChange(
-                        index,
-                        "active",
-                        event.target.checked
-                      )
-                    }
-                  />
-
-                  <span>
-                    {product.active
-                      ? "Producto activo"
-                      : "Producto inactivo"}
-                  </span>
+              <div className="product-create-settings">
+                <label className="product-create-visibility">
+                  <input type="checkbox" checked={product.active !== false}
+                    onChange={event => handleChange(index, "active", event.target.checked)} />
+                  <span>Visible en el catálogo</span>
                 </label>
+
+                <ProductCommerceFields product={product}
+                  onChange={(field, value) => handleChange(index, field, value)} />
               </div>
-
-              {typeof product.image === "string" && product.image && (
-                <div className="product-create-preview">
-                  <span>Vista previa</span>
-
-                  <img
-                    src={product.image}
-                    alt={product.name || "Vista previa"}
-                    onError={event => {
-                      event.currentTarget.style.display = "none"
-                    }}
-                  />
-                </div>
-              )}
             </article>
           ))}
         </div>
 
         <div className="products-create-actions">
-          <button
-            type="button"
-            className="product-add-more"
-            onClick={handleAddProduct}
-            disabled={uploading}
-          >
-            ＋ Crear otro producto
+          <button type="button" className="product-form-secondary" onClick={handleAddProduct} disabled={uploading}>
+            <FiPlus aria-hidden="true" />
+            Crear otro producto
           </button>
 
-          <button
-            type="submit"
-            className={`products-upload ${
-              uploaded ? "products-uploaded" : ""
-            }`}
-            disabled={
-              uploading ||
-              categoryState.loading ||
-              Boolean(categoryState.error) ||
-              categoryState.categories.length === 0
-            }
-          >
+          <button type="submit" className={`product-form-submit ${uploaded ? "product-form-saved" : ""}`}
+            disabled={uploading || uploaded || categoryState.loading ||
+              Boolean(categoryState.error) || categoryState.categories.length === 0}>
             {uploading
-              ? "⏳ Subiendo productos..."
+              ? "Guardando…"
               : uploaded
-                ? "✓ Productos subidos"
-                : `Subir ${products.length} ${
-                    products.length === 1
-                      ? "producto"
-                      : "productos"
-                  }`}
+                ? "Productos guardados"
+                : products.length === 1 ? "Guardar producto" : `Guardar ${products.length} productos`}
           </button>
         </div>
       </form>

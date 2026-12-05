@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react"
 import { getCatalogPage } from "../../services/productService"
 import { offerInfo } from "../../utils/commerce"
 
+import PageLoader from "../PageLoader/PageLoader"
 import ProductCard from "../ProductCard/ProductCard"
 
 import "./CatalogResults.css"
@@ -9,10 +10,12 @@ import "./CatalogResults.css"
 function CatalogResults({
   category,
   searchTerm = "",
-  emptyMessage = "No hay productos disponibles."
+  emptyMessage = "No hay productos disponibles.",
+  renderLayout = content => content
 }) {
   const [reload, setReload] = useState(0)
   const [order, setOrder] = useState("name-asc")
+  const [loadedCategory, setLoadedCategory] = useState(null)
 
   return (
     <CatalogContent
@@ -22,6 +25,9 @@ function CatalogResults({
       setOrder={setOrder}
       searchTerm={searchTerm}
       emptyMessage={emptyMessage}
+      renderLayout={renderLayout}
+      showPageLoader={Boolean(category && category !== loadedCategory)}
+      setLoadedCategory={setLoadedCategory}
       onRetry={() =>
         setReload(previous => previous + 1)
       }
@@ -39,6 +45,9 @@ function CatalogContent({
   setOrder,
   searchTerm,
   emptyMessage,
+  renderLayout,
+  showPageLoader,
+  setLoadedCategory,
   onRetry
 }) {
   const [products, setProducts] = useState([])
@@ -73,6 +82,7 @@ function CatalogContent({
         }
       } finally {
         if (!cancelled) {
+          if (category) setLoadedCategory(category)
           setLoading(false)
         }
       }
@@ -83,7 +93,7 @@ function CatalogContent({
     return () => {
       cancelled = true
     }
-  }, [category, searchTerm, order])
+  }, [category, searchTerm, order, setLoadedCategory])
 
   async function loadMore() {
     if (loadingMore || !cursor) return
@@ -101,8 +111,12 @@ function CatalogContent({
   const visibleProducts = order.startsWith("price") ? [...products].sort((a, b) =>
     (offerInfo(a).price - offerInfo(b).price) * (order.endsWith("asc") ? 1 : -1)) : products
 
+  if (loading && showPageLoader) {
+    return <PageLoader label="Cargando categoría" />
+  }
+
   if (loading) {
-    return (
+    return renderLayout(
       <section
         className="catalog-results"
         aria-label="Productos"
@@ -128,7 +142,7 @@ function CatalogContent({
   }
 
   if (error) {
-    return (
+    return renderLayout(
       <section
         className="catalog-message"
         aria-label="Productos"
@@ -146,7 +160,7 @@ function CatalogContent({
     )
   }
 
-  return (
+  return renderLayout(
     <section
       className="catalog-results"
       aria-label="Productos"

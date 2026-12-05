@@ -1,4 +1,23 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
 .home-page {
+  --home-font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  font-family: "DM Sans", var(--font-main);
+  padding-bottom: clamp(28px, 6vw, 76px);
   width: 100%;
   min-width: 0;
 }
@@ -14,11 +33,11 @@
   margin-top: 60px;
 }
 
-.home-page #productos {
-  scroll-margin-top: 180px;
+.home-page :is(#categorias, #productos) {
+  scroll-margin-top: 118px;
 }
 
-.home-page #productos:focus-visible {
+.home-page :is(#categorias, #productos):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 8px;
 }
@@ -26,9 +45,9 @@
 .home-page .home-section > .section-title {
   margin: 0 0 24px;
   color: var(--color-primary-dark);
-  font-family: Georgia, serif;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 500;
+  font-family: var(--home-font-heading);
+  font-size: clamp(1.95rem, 4vw, 3.15rem);
+  font-weight: 800;
   letter-spacing: -.04em;
   line-height: 1.08;
   overflow-wrap: anywhere;
@@ -37,10 +56,11 @@
 
 .home-page .home-section > .section-title::after {
   display: block;
-  width: 48px;
-  height: 2px;
-  margin-top: 12px;
-  background: var(--section-accent, var(--color-primary));
+  width: 70px;
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff887b 33%, #ffd45e 33% 66%, #a8e8cc 66%);
   content: "";
 }
 
@@ -58,6 +78,20 @@
   margin: 0;
 }
 
+@media (min-width: 1024px) {
+  .home-page .categories-grid:has(> :nth-child(7):last-child) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .home-page .categories-grid:has(> :nth-child(7):last-child) > .home-card {
+    grid-column: span 3;
+  }
+
+  .home-page .categories-grid:has(> :nth-child(7):last-child) > .home-card:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+
 .home-page .products-grid {
   grid-auto-rows: auto;
   margin-top: 0;
@@ -68,11 +102,10 @@
 }
 
 .home-page .home-offers {
-  --section-accent: var(--color-secondary);
   padding: clamp(16px, 3vw, 32px);
-  border: 1px solid #eadfd1;
+  border: 1px solid #f1d593;
   border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at top left, #f3e2d0, transparent 72%), #faf4eb;
+  background: #fff0c3;
 }
 
 .home-offers .product-card {
@@ -214,11 +247,15 @@
 
 @media (max-width: 599px) {
   .home-page > .container {
-    padding-inline: 20px;
+    padding-inline: 16px;
   }
 
   .home-page .categories-grid {
     gap: 12px;
+  }
+
+  .home-page .categories-grid > .home-card:nth-child(7):last-child {
+    grid-column: 1 / -1;
   }
 
   .home-page .products-grid {

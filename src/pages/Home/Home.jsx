@@ -30,10 +30,11 @@ function resetCardImage(event) {
   event.currentTarget.style.removeProperty("--home-image-y")
 }
 
-function HomeCard({ children, reveal = true }) {
+function HomeCard({ children, reveal = true, categorySlug }) {
   return (
     <div
       className="home-card"
+      data-category={categorySlug}
       data-home-reveal={reveal ? "card" : undefined}
       onPointerMove={moveCardImage}
       onPointerLeave={resetCardImage}
@@ -175,7 +176,7 @@ function FeaturedProducts({ products }) {
   )
 }
 
-const HOME_LOADING_LIMIT = 12000
+const HOME_LOADING_LIMIT = 1500
 
 function Home() {
   const sections = useRef(null)
@@ -191,7 +192,7 @@ function Home() {
   const [categoriesError, setCategoriesError] = useState("")
 
   const markHeroReady = useCallback(() => setHeroReady(true), [])
-  const dataPending = loading || !categoriesReady || !heroReady
+  const dataPending = !categoriesReady || !heroReady
   const initialLoading = dataPending && !loadingLimitReached
 
   useEffect(() => {
@@ -287,7 +288,7 @@ function Home() {
     <>
       {initialLoading && <PageLoader label="Cargando inicio" />}
       <div className="home-page" hidden={initialLoading}>
-        <Hero onReady={markHeroReady} />
+        <Hero onReady={markHeroReady} categories={categories} />
 
         <div className="container" ref={sections}>
           {categoriesError && (
@@ -295,14 +296,14 @@ function Home() {
           )}
 
           {categories.length > 0 && (
-            <section className="home-section">
-              <h2 className="section-title" data-home-reveal="heading">
-                Categorías
+            <section id="categorias" className="home-section" tabIndex={-1} aria-labelledby="home-categories-title">
+              <h2 id="home-categories-title" className="section-title" data-home-reveal="heading">
+                Explorá por categoría
               </h2>
 
               <div className="categories-grid">
                 {categories.map(category => (
-                  <HomeCard key={category.id}>
+                  <HomeCard key={category.id} categorySlug={category.slug}>
                     <CategoryCard category={category} />
                   </HomeCard>
                 ))}
@@ -320,7 +321,7 @@ function Home() {
               Productos destacados
             </h2>
 
-            {loading && !initialLoading && (
+            {loading && (
               <PageLoader compact label="Cargando productos destacados" />
             )}
 
@@ -336,7 +337,7 @@ function Home() {
                 </p>
               )}
 
-            {!initialLoading && products.length > 0 && (
+            {products.length > 0 && (
               <FeaturedProducts products={products} />
             )}
           </section>

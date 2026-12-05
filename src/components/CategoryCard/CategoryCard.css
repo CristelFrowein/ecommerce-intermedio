@@ -1,11 +1,48 @@
 .category-card {
-  position: relative;
-  display: block;
-  height: clamp(168px, 16vw, 225px);
+  --category-color: #ded3ff;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 164px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-dark);
-  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--category-color);
+  border-radius: clamp(13px, 1.8vw, 22px);
+  background: var(--category-color);
+  box-shadow: 0 5px 12px rgb(45 32 64 / 8%);
+}
+
+[data-category="electronica"] .category-card {
+  --category-color: #c6d7ff;
+}
+
+[data-category="jugueteria"] .category-card {
+  --category-color: var(--color-jugueteria, #ff887b);
+}
+
+[data-category="libreria"] .category-card {
+  --category-color: #f6c6e3;
+}
+
+[data-category="papeleria"] .category-card {
+  --category-color: var(--color-papeleria, #a8e8cc);
+}
+
+:is([data-category="libros"], [data-category="libros-escolares"]) .category-card {
+  --category-color: var(--color-libros-escolares, #ded3ff);
+}
+
+[data-category="regaleria"] .category-card {
+  --category-color: var(--color-regaleria, #ffe19a);
+}
+
+[data-category="vuelta-a-clases"] .category-card {
+  --category-color: #b9e6f1;
+}
+
+.category-card .category-photo {
+  height: clamp(118px, 15vw, 190px);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--category-color) 42%, white);
 }
 
 .category-card img {
@@ -13,46 +50,37 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  scale: 1.03;
-}
-
-.category-card::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(0deg, rgb(20 24 18 / 86%), rgb(20 24 18 / 54%) 30%, transparent 74%);
-  pointer-events: none;
-  content: "";
 }
 
 .category-overlay {
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: clamp(12px, 1.6vw, 21px);
+  gap: 6px;
+  min-height: 54px;
+  padding: 8px clamp(8px, 1.3vw, 16px);
+  color: #2d2040;
 }
 
 .category-overlay h3 {
   margin: 0;
-  color: white;
-  font-size: clamp(1rem, 1.85vw, 1.29rem);
-  line-height: 1.2;
+  font-family: var(--home-font-heading, inherit);
+  font-size: clamp(.98rem, 1.8vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 
 .category-arrow {
   box-sizing: content-box;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
   padding: 6px;
-  border: 1px solid rgb(255 255 255 / 64%);
+  border: 1px solid rgb(45 32 64 / 30%);
   border-radius: 50%;
-  color: white;
+  background: rgb(255 255 255 / 30%);
+  color: inherit;
 }
 
 .category-card:focus-visible {
@@ -61,19 +89,19 @@
 }
 
 .category-card:focus-visible .category-arrow {
-  background: #fff;
-  color: var(--color-primary-dark);
+  background: #2d2040;
+  color: #fff;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .category-card:hover .category-arrow {
-    background: #fff;
-    color: var(--color-primary-dark);
+    background: #2d2040;
+    color: #fff;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .category-card img {
-      transition: scale 600ms cubic-bezier(.22, 1, .36, 1), translate 300ms ease-out;
+      transition: scale 500ms cubic-bezier(.22, 1, .36, 1), translate 300ms ease-out;
     }
 
     .category-arrow {
@@ -81,12 +109,20 @@
     }
 
     .category-card:hover img {
-      scale: 1.12;
+      scale: 1.1;
       translate: var(--home-image-x, 0px) var(--home-image-y, 0px);
     }
 
     .category-card:hover .category-arrow {
       translate: 2px -2px;
     }
+  }
+}
+
+@media (max-width: 380px) {
+  .category-arrow {
+    width: 13px;
+    height: 13px;
+    padding: 4px;
   }
 }

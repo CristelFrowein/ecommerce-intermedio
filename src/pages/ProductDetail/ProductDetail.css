@@ -2,6 +2,12 @@
    PRODUCT DETAIL
 ========================================================= */
 
+.product-detail,
+.product-detail-empty {
+  --detail-font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  font-family: "DM Sans", var(--font-main);
+}
+
 .product-detail {
   width: 100%;
   padding-top: 35px;
@@ -30,6 +36,8 @@
 .product-detail-empty h2 {
   margin: 0;
   color: var(--color-primary-dark);
+  font-family: var(--detail-font-heading);
+  font-weight: 800;
 }
 
 .product-detail-empty a {
@@ -53,12 +61,12 @@
   flex-wrap: wrap;
   gap: 7px;
   margin-bottom: 22px;
-  color: #666258;
+  color: var(--color-text-light, #655570);
   font-size: 13px;
 }
 
 .product-breadcrumb a {
-  color: #666258;
+  color: var(--color-text-light, #655570);
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -123,7 +131,7 @@
 
   overflow: hidden;
 
-  background: #f7f4ee;
+  background: var(--color-surface, #f3eeff);
   border: 1px solid var(--color-border);
   border-radius: 15px;
 }
@@ -307,16 +315,12 @@
   align-self: flex-start;
 
   margin-bottom: 10px;
-  padding: 5px 10px;
-
-  border-radius: 20px;
-
-  background: var(--color-surface);
-
-  color: var(--color-primary-dark);
-
-  font-size: 11px;
-  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--color-regaleria, #ffe19a);
+  color: var(--color-text, #2d2040);
+  font-size: .72rem;
+  font-weight: 800;
 
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -335,11 +339,12 @@
   margin: 0;
 
   color: var(--color-primary-dark);
-  font-family: Georgia, serif;
-  font-size: clamp(28px, 3.5vw, 42px);
-  line-height: 1.1;
-  letter-spacing: -.032em;
-  font-weight: 500;
+  font-family: var(--detail-font-heading);
+  font-size: clamp(2rem, 3.6vw, 2.95rem);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  font-weight: 800;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -358,8 +363,8 @@
   padding: 0;
   border: 1px solid var(--color-border, #e6dfd6);
   border-radius: 50%;
-  background: var(--color-bg, #fafaf8);
-  color: var(--color-primary-dark, #4f5443);
+  background: var(--color-surface, #f3eeff);
+  color: var(--color-primary-dark, #3d2589);
   font-size: 18px;
   cursor: pointer;
 }
@@ -381,7 +386,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .product-detail-actions .product-detail-share:hover {
-    background: var(--color-surface, #ede6dd);
+    background: var(--color-libros-escolares, #ded3ff);
   }
 
   .product-detail-actions .product-detail-favorite:hover {
@@ -414,15 +419,15 @@
 }
 
 .product-price-block del {
-  color: #6b665b;
+  color: var(--color-text-light, #655570);
   font-size: .9rem;
 }
 
 .product-detail-discount {
   padding: 4px 8px;
   border-radius: 999px;
-  background: #f7e9e4;
-  color: #963d39;
+  background: #ffd5cf;
+  color: #823132;
   font-size: .8rem;
   font-weight: 750;
 }
@@ -431,10 +436,10 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   color: var(--color-primary-dark);
-
-  font-size: clamp(28px, 3vw, 34px);
-  line-height: 1;
-
+  font-family: var(--detail-font-heading);
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -.025em;
   font-weight: 800;
 }
 
@@ -458,10 +463,10 @@
 .product-detail-attributes h2 {
   margin: 0 0 12px;
 
-  color: var(--color-text);
-
-  font-size: 18px;
-  font-weight: 700;
+  color: var(--color-primary-dark);
+  font-family: var(--detail-font-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
 .description-content {
@@ -473,10 +478,10 @@
 .description-content p {
   margin: 0;
 
-  color: #5f5b52;
-
-  font-size: 14px;
-  line-height: 1.65;
+  color: var(--color-text-light, #655570);
+  font-size: .95rem;
+  line-height: 1.66;
+  overflow-wrap: anywhere;
 }
 
 
@@ -766,7 +771,7 @@
 }
 
 .product-detail-add-button:hover:not(:disabled) {
-  background: #363b30;
+  background: var(--color-primary, #5436bc);
 }
 
 .purchase-action .product-detail-add-button:disabled {
@@ -1025,10 +1030,6 @@
     height: 430px;
   }
 
-  .product-detail-info h1 {
-    font-size: 30px;
-  }
-
   .product-modal-prev {
     left: -5px;
   }
@@ -1063,10 +1064,6 @@
 
   .product-gallery-main-image {
     padding: 18px;
-  }
-
-  .product-detail-info h1 {
-    font-size: 27px;
   }
 
   .product-detail-price {
@@ -1141,11 +1138,15 @@
   }
 
   .product-detail-heading {
+    flex-wrap: wrap;
+    gap: 9px;
     margin-bottom: 14px;
   }
 
   .product-detail-info h1 {
-    font-size: 24px;
+    flex-basis: 100%;
+    font-size: clamp(1.7rem, 6.6vw, 2.05rem);
+    text-wrap: wrap;
   }
 
   .product-detail-price {
@@ -1162,7 +1163,7 @@
   }
 
   .description-content p {
-    font-size: 13px;
+    font-size: .9rem;
   }
 
 
@@ -1273,10 +1274,6 @@
     height: 52px;
 
     flex-basis: 52px;
-  }
-
-  .product-detail-info h1 {
-    font-size: 22px;
   }
 
   .product-detail-price {
