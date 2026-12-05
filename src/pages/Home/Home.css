@@ -109,7 +109,7 @@
   padding: clamp(16px, 3vw, 32px);
   border: 1px solid #f1d593;
   border-radius: var(--radius-lg);
-  background: #fff0c3;
+  background: #BDA2D5;
 }
 
 .home-offers .product-card {
