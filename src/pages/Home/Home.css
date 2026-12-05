@@ -107,9 +107,9 @@
 
 .home-page .home-offers {
   padding: clamp(16px, 3vw, 32px);
-  border: 1px solid #f1d593;
+  border: 1px solid #D7C4EA;
   border-radius: var(--radius-lg);
-  background: #BDA2D5;
+  background: #E6D8F5;
 }
 
 .home-offers .product-card {
