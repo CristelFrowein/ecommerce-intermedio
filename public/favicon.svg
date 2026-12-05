@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58">
-  <title>Demo Store</title>
-  <rect x="1" y="1" width="56" height="56" rx="16" fill="#4F5443"/>
-  <g transform="translate(29 29) scale(1.15) translate(-29 -29)">
-    <path fill="#FAFAF8" d="M15 15h14c9.35 0 16 5.79 16 14s-6.65 14-16 14H15V15Zm7 7v14h6.3c5.7 0 9.7-2.71 9.7-7s-4-7-9.7-7H22Z"/>
-    <path fill="#D8AD87" d="M15 15h10l10 7.6A13.1 13.1 0 0 0 28.3 22H22l-7-5.3V15Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 58" role="img" aria-labelledby="favicon-title">
+  <title id="favicon-title">Demo Store</title>
+  <rect x="1" y="1" width="56" height="56" rx="16" fill="#5436BC"/>
+  <path fill="#FFF8ED" d="M14 14h13c9.4 0 16 6 16 15s-6.6 15-16 15H14V14Zm7.5 7.2v15.6h5c5.5 0 8.9-3.1 8.9-7.8s-3.4-7.8-8.9-7.8h-5Z"/>
+  <circle cx="44" cy="15" r="4.6" fill="#FFD45E"/>
 </svg>

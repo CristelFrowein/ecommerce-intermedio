@@ -1,23 +1,22 @@
 :root {
+  /* Colores de Demo Store */
+  --color-primary: #5436BC;
+  --color-primary-light: #694AC6;
+  --color-primary-dark: #3D2589;
+  --color-secondary: #FF887B;
 
-/* ===== COLORES PRINCIPALES ===== */
+  /* Categorías */
+  --color-papeleria: #A8E8CC;
+  --color-jugueteria: var(--color-secondary);
+  --color-regaleria: #FFE19A;
+  --color-libros-escolares: #DED3FF;
 
---color-primary: #6B705C;       
---color-primary-light: #8AA08A; 
---color-primary-dark: #4F5443;   
-
---color-secondary: #A47148;     
-
-
-/* ===== COLORES NEUTROS ===== */
-
---color-bg: #FAFAF8;            
---color-surface: #EDE6DD;       
-
---color-text: #3E3E3E;           
---color-text-light: #B8B8B8;     
-
---color-border: #E6DFD6;        
+  /* Fondos, texto y bordes */
+  --color-bg: #FFF8ED;
+  --color-surface: #F3EEFF;
+  --color-text: #2D2040;
+  --color-text-light: #655570;
+  --color-border: #DDD3EB;
 
   /* ===== ESTADOS ===== */
 
