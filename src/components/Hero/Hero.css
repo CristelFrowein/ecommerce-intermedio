@@ -99,7 +99,7 @@
   min-width: 0;
 }
 
-.home-page .hero-media[data-layout="categories"] {
+.home-page .hero-media[data-layout="photos"] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,7 +158,7 @@
     max-width: 16ch;
   }
 
-  .home-page .hero-media[data-layout="categories"] {
+  .home-page .hero-media[data-layout="photos"] {
     width: min(100%, 365px);
     min-height: 0;
     margin-inline: auto;

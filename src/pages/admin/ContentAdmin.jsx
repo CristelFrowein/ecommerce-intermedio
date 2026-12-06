@@ -25,7 +25,9 @@ function emptyForm() {
     title: "",
     subtitle: "",
     buttonText: "",
-    image: ""
+    image: "",
+    heroLeft: "",
+    heroRight: ""
   }
 }
 
@@ -164,6 +166,7 @@ function ContentAdmin({ type }) {
     if (lockRef.current) return
 
     setEditingId(item.id)
+    const heroImages = Array.isArray(item.heroImages) ? item.heroImages : []
 
     setForm({
       ...emptyForm(),
@@ -173,7 +176,9 @@ function ContentAdmin({ type }) {
       title: item.title || "",
       subtitle: item.subtitle || "",
       buttonText: item.buttonText || "",
-      image: item.image || ""
+      image: item.image || "",
+      heroLeft: heroImages[0] || "",
+      heroRight: heroImages[1] || ""
     })
 
     formRef.current?.scrollIntoView({
@@ -400,9 +405,27 @@ function ContentAdmin({ type }) {
             </>
           )}
 
+          {!isCategories && (
+            <>
+              <p className="content-field-full">
+                Pegá las URLs de las fotos del Hero. Si completás solo una, el otro lado usa la foto de la demo.
+              </p>
+              {[["heroLeft", "Foto izquierda"], ["heroRight", "Foto derecha"]].map(([field, label]) => (
+                <div key={field} className="content-field">
+                  <label htmlFor={field}>{label}</label>
+                  <input id={field} className="admin-input" type="url" name={field}
+                    value={form[field]} onChange={changeField} placeholder="https://..." />
+                  {form[field].trim() && (
+                    <ImagePreview key={form[field].trim()} url={form[field].trim()} alt={label} />
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+
           <div className="content-field content-field-full">
             <label htmlFor={`${type}-image`}>
-              URL de la imagen
+              {isCategories ? "URL de la imagen" : "URL de imagen única (opcional)"}
             </label>
 
             <input
@@ -413,11 +436,13 @@ function ContentAdmin({ type }) {
               value={form.image}
               onChange={changeField}
               placeholder="https://..."
-              required
+              required={isCategories}
             />
 
             <small>
-              Usá un enlace directo a una imagen.
+              {isCategories
+                ? "Usá un enlace directo a una imagen."
+                : "Esta imagen se usa cuando las dos fotos del Hero están vacías. Si dejás los tres campos vacíos, aparecen las fotos de la demo."}
             </small>
           </div>
 
@@ -487,14 +512,17 @@ function ContentAdmin({ type }) {
               !isCategories &&
               item.id === activeBannerId
 
+            const heroImages = !isCategories && Array.isArray(item.heroImages) ? item.heroImages : []
+            const image = heroImages.find(Boolean) || item.image
+
             return (
               <article
                 key={item.id}
                 className="admin-card content-entry"
               >
                 <ImagePreview
-                  key={item.image}
-                  url={item.image || ""}
+                  key={image}
+                  url={image || ""}
                   alt={
                     isCategories
                       ? item.name

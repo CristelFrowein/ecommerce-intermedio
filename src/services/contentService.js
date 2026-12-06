@@ -138,9 +138,8 @@ export async function saveContent(
   form,
   editingId = null
 ) {
-  const image = validateImageUrl(form.image)
-
   if (type === "categories") {
+    const image = validateImageUrl(form.image)
     const name = String(form.name || "").trim()
 
     const slug = editingId
@@ -228,6 +227,9 @@ export async function saveContent(
     throw new Error("Tipo de contenido inválido.")
   }
 
+  const optionalImageUrl = value => String(value ?? "").trim() ? validateImageUrl(value) : ""
+  const image = optionalImageUrl(form.image)
+  const heroImages = [optionalImageUrl(form.heroLeft), optionalImageUrl(form.heroRight)]
   const title = String(form.title || "").trim()
 
   if (!title) {
@@ -279,6 +281,7 @@ export async function saveContent(
         subtitle: String(form.subtitle || "").trim(),
         buttonText: String(form.buttonText || "").trim(),
         image,
+        heroImages,
         updatedAt: serverTimestamp()
       },
       { merge: true }

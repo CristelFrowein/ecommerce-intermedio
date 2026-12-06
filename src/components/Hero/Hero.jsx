@@ -5,26 +5,22 @@ import { subscribeContent } from "../../services/contentService"
 
 import "./Hero.css"
 
-const featuredCategoryPairs = [
-  ["vuelta-a-clases", "papeleria", "libreria", "libros-escolares", "libros"],
-  ["jugueteria", "regaleria"]
-]
+const defaultPhotos = ["/hero/utiles-escolares.webp", "/hero/juguetes.webp"]
 
-function selectCoverPhotos(categories) {
-  const photos = categories.filter(category => category.image)
-  const covers = []
+function HeroPhoto({ url, fallback, priority }) {
+  const [failed, setFailed] = useState(false)
 
-  for (const slugs of featuredCategoryPairs) {
-    const photo = slugs.map(slug => photos.find(category => category.slug === slug)).find(Boolean)
-    if (photo) covers.push(photo)
-  }
-
-  for (const photo of photos) {
-    if (covers.length === 2) break
-    if (!covers.includes(photo)) covers.push(photo)
-  }
-
-  return covers
+  return (
+    <div className="hero-photo">
+      <img
+        src={failed ? fallback : url}
+        alt=""
+        fetchPriority={priority}
+        decoding="async"
+        onError={url !== fallback ? () => setFailed(true) : undefined}
+      />
+    </div>
+  )
 }
 
 function Hero({ onReady, categories }) {
@@ -36,7 +32,7 @@ function Hero({ onReady, categories }) {
       "banners",
       state => {
         const selected = state.items.find(item => item.id === state.activeBannerId)
-        setBanner(selected?.image ? selected : null)
+        setBanner(selected ?? null)
         onReady()
       },
       error => {
@@ -47,9 +43,10 @@ function Hero({ onReady, categories }) {
     )
   }, [onReady])
 
-  const hasBannerImage = banner?.image && banner.image !== failedBannerImage
-  const covers = hasBannerImage ? [] : selectCoverPhotos(categories)
-  const hasMedia = hasBannerImage || covers.length > 0
+  const customPhotos = Array.isArray(banner?.heroImages) ? banner.heroImages : []
+  const hasCustomPhotos = customPhotos.slice(0, 2).some(Boolean)
+  const hasBannerImage = !hasCustomPhotos && banner?.image && banner.image !== failedBannerImage
+  const photos = defaultPhotos.map((fallback, index) => customPhotos[index] || fallback)
 
   function scrollToCatalog() {
     const target = !banner && categories.length > 0 ? "categorias" : "productos"
@@ -78,21 +75,18 @@ function Hero({ onReady, categories }) {
         )}
       </div>
 
-      {hasMedia && (
-        <div className="hero-media" aria-hidden="true" data-layout={hasBannerImage ? "banner" : "categories"}
-          data-count={hasBannerImage ? 1 : covers.length}>
-          {hasBannerImage ? (
-            <img key={banner.image} src={banner.image} alt="" fetchPriority="high"
-              onError={() => setFailedBannerImage(banner.image)} />
-          ) : (
-            covers.map((category, index) => (
-              <div key={category.slug} className="hero-photo">
-                <img src={category.image} alt="" fetchPriority={index === 0 ? "high" : "auto"} decoding="async" />
-              </div>
-            ))
-          )}
-        </div>
-      )}
+      <div className="hero-media" aria-hidden="true" data-layout={hasBannerImage ? "banner" : "photos"}
+        data-count={hasBannerImage ? 1 : photos.length}>
+        {hasBannerImage ? (
+          <img key={banner.image} src={banner.image} alt="" fetchPriority="high"
+            onError={() => setFailedBannerImage(banner.image)} />
+        ) : (
+          photos.map((url, index) => (
+            <HeroPhoto key={`${index}:${url}`} url={url} fallback={defaultPhotos[index]}
+              priority={index === 0 ? "high" : "auto"} />
+          ))
+        )}
+      </div>
     </section>
   )
 }
