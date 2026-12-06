@@ -89,7 +89,7 @@
 .footer-store-name:has(.footer-wordmark) {
   padding: 7px 12px;
   border-radius: 12px;
-  background: #fff8ed;
+  background: var(--color-bg);
 }
 
 .footer-wordmark {

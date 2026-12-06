@@ -21,6 +21,7 @@ import {
 } from "firebase/firestore"
 
 import { db } from "../../services/firebase"
+import PageLoader from "../../components/PageLoader/PageLoader"
 
 import {
   useProductCategories
@@ -502,10 +503,7 @@ function ProductsAdmin({ onBack }) {
       )}
       <div className="products-admin-list" aria-busy={loading}>
         {loading ? (
-          <div className="products-empty">
-            <span>⏳</span>
-            <h3>Cargando productos...</h3>
-          </div>
+          <PageLoader compact label="Cargando productos" />
         ) : loadError ? (
           <div
             className="products-empty"

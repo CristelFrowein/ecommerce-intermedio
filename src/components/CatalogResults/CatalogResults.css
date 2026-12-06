@@ -2,10 +2,6 @@
    PÁGINA DE BÚSQUEDA
 ============================== */
 
-.layout:has(> .main-content > .catalog-page) {
-  background-color: #f3edff;
-}
-
 .catalog-page {
   padding: 36px 0 48px;
 }
@@ -119,12 +115,6 @@
    ESTADOS Y MENSAJES
 ============================== */
 
-.catalog-status {
-  margin: 0;
-  color: var(--color-text, #3e3e3e);
-  font-size: 14px;
-}
-
 .catalog-message {
   display: flex;
   flex-direction: column;
@@ -181,36 +171,6 @@
 }
 
 /* ==============================
-   CARGA
-============================== */
-
-.catalog-skeleton {
-  min-width: 0;
-  height: 380px;
-  border-radius: var(--radius-md, 10px);
-
-  background: linear-gradient(
-    90deg,
-    #eeeeee 25%,
-    #f6f6f6 50%,
-    #eeeeee 75%
-  );
-
-  background-size: 300% 100%;
-  animation: catalogLoading 1.3s ease infinite;
-}
-
-@keyframes catalogLoading {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: -100% 0;
-  }
-}
-
-/* ==============================
    MOBILE
 ============================== */
 
@@ -239,15 +199,5 @@
   .catalog-sort select {
     flex: 1;
     min-width: 150px;
-  }
-
-  .catalog-skeleton {
-    height: 320px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .catalog-skeleton {
-    animation: none;
   }
 }

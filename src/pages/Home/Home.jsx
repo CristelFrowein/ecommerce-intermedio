@@ -44,7 +44,14 @@ function HomeCard({ children, reveal = true, categorySlug }) {
   )
 }
 
-const FEATURED_GROUP_SIZE = 4
+const FEATURED_MOBILE = "(max-width: 599px)"
+const FEATURED_TABLET = "(max-width: 1023px)"
+
+function getFeaturedGroupSize() {
+  if (window.matchMedia(FEATURED_MOBILE).matches) return 2
+  if (window.matchMedia(FEATURED_TABLET).matches) return 3
+  return 6
+}
 const FEATURED_INTERVAL = 8500
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
@@ -53,7 +60,8 @@ function FeaturedProducts({ products }) {
   const canObserve = typeof IntersectionObserver !== "undefined"
   const [hasEntered, setHasEntered] = useState(!canObserve)
   const [inView, setInView] = useState(!canObserve)
-  const [page, setPage] = useState(0)
+  const [groupSize, setGroupSize] = useState(getFeaturedGroupSize)
+  const [{ start, direction }, setGroup] = useState({ start: 0, direction: "right" })
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [pageVisible, setPageVisible] = useState(() =>
@@ -63,8 +71,8 @@ function FeaturedProducts({ products }) {
     typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches
   )
 
-  const pageCount = Math.ceil(products.length / FEATURED_GROUP_SIZE)
-  const activePage = Math.min(page, pageCount - 1)
+  const pageCount = Math.ceil(products.length / groupSize)
+  const activePage = Math.min(Math.floor(start / groupSize), pageCount - 1)
   const autoplay = pageCount > 1 && !paused && !reducedMotion
 
   useEffect(() => {
@@ -81,32 +89,48 @@ function FeaturedProducts({ products }) {
   }, [canObserve])
 
   useEffect(() => {
+    const mobile = window.matchMedia(FEATURED_MOBILE)
+    const tablet = window.matchMedia(FEATURED_TABLET)
     const motion = window.matchMedia(REDUCED_MOTION)
+    const updateGroupSize = () => setGroupSize(getFeaturedGroupSize())
     const updateMotion = event => setReducedMotion(event.matches)
     const updateVisibility = () => setPageVisible(!document.hidden)
 
+    mobile.addEventListener("change", updateGroupSize)
+    tablet.addEventListener("change", updateGroupSize)
     motion.addEventListener("change", updateMotion)
+    updateGroupSize()
     document.addEventListener("visibilitychange", updateVisibility)
 
     return () => {
+      mobile.removeEventListener("change", updateGroupSize)
+      tablet.removeEventListener("change", updateGroupSize)
       motion.removeEventListener("change", updateMotion)
       document.removeEventListener("visibilitychange", updateVisibility)
     }
   }, [])
 
+  const advance = useCallback(step => {
+    setGroup(current => {
+      const currentPage = Math.min(Math.floor(current.start / groupSize), pageCount - 1)
+      const nextPage = (currentPage + step + pageCount) % pageCount
+      return {
+        start: nextPage * groupSize,
+        direction: current.direction === "right" ? "left" : "right"
+      }
+    })
+  }, [groupSize, pageCount])
+
   useEffect(() => {
     if (!autoplay || !inView || !pageVisible || hovered) return
 
-    const timer = window.setTimeout(() => {
-      setPage((activePage + 1) % pageCount)
-    }, FEATURED_INTERVAL)
-
+    const timer = window.setTimeout(() => advance(1), FEATURED_INTERVAL)
     return () => window.clearTimeout(timer)
-  }, [activePage, autoplay, hovered, inView, pageCount, pageVisible])
+  }, [activePage, advance, autoplay, hovered, inView, pageVisible])
 
-  function changePage(direction) {
+  function changePage(step) {
     setPaused(true)
-    setPage((activePage + direction + pageCount) % pageCount)
+    advance(step)
   }
 
   return (
@@ -115,6 +139,8 @@ function FeaturedProducts({ products }) {
         ref={grid}
         className="home-featured-deck"
         data-entered={hasEntered}
+        data-direction={direction}
+        style={{ "--featured-columns": groupSize }}
         onPointerEnter={event => {
           if (event.pointerType === "mouse") setHovered(true)
         }}
@@ -125,18 +151,18 @@ function FeaturedProducts({ products }) {
         onFocusCapture={() => setPaused(true)}
       >
         {Array.from({ length: pageCount }, (_, index) => {
-          const start = index * FEATURED_GROUP_SIZE
+          const groupStart = index * groupSize
           const active = index === activePage
 
           return (
             <div
-              key={index}
+              key={groupStart}
               className="products-grid home-featured-group"
               data-active={active}
               aria-hidden={active ? undefined : true}
               inert={!active}
             >
-              {products.slice(start, start + FEATURED_GROUP_SIZE).map(product => (
+              {products.slice(groupStart, groupStart + groupSize).map(product => (
                 <HomeCard key={product.id} reveal={false}>
                   <ProductCard product={product} />
                 </HomeCard>

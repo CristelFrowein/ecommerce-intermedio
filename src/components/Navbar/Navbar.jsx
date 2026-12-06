@@ -24,6 +24,7 @@ import {
 import { CartContext } from "../../context/CartContext"
 import { useFavorites } from "../../hooks/useFavorites"
 import { subscribeContent } from "../../services/contentService"
+import PageLoader from "../PageLoader/PageLoader"
 
 import "./Navbar.css"
 
@@ -282,9 +283,7 @@ function Navbar() {
                 className="dropdown-menu"
               >
                 {loadingCategories ? (
-                  <p role="status">
-                    Cargando categorías...
-                  </p>
+                  <PageLoader compact label="Cargando categorías" />
                 ) : categoriesError ? (
                   <p role="status">
                     No pudimos cargar las categorías.

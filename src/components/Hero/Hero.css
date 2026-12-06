@@ -5,9 +5,8 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 3vw, 44px);
-  width: min(calc(100% - 48px), 1152px);
   min-height: 315px;
-  margin: clamp(14px, 3vw, 36px) auto 0;
+  margin-top: clamp(14px, 3vw, 36px);
   padding: clamp(24px, 5vw, 62px);
   overflow: hidden;
   border-radius: clamp(18px, 3vw, 34px);
@@ -148,7 +147,6 @@
 
 @media (max-width: 720px) {
   .home-page .hero {
-    width: calc(100% - 40px);
     min-height: 0;
   }
 
@@ -178,7 +176,6 @@
 
 @media (max-width: 390px) {
   .home-page .hero {
-    width: calc(100% - 32px);
     padding: 20px;
   }
 

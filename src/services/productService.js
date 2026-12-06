@@ -16,7 +16,7 @@ function mapProducts(snapshot) {
 export async function getHomeProducts() {
   const active = where("active", "==", true)
   const [featured, offers, fallback] = await Promise.all([
-    getDocs(query(products, active, where("featured", "==", true), limit(8))),
+    getDocs(query(products, active, where("featured", "==", true))),
     getDocs(query(products, active, where("oldPrice", ">", 0), limit(32))),
     getDocs(query(products, active, limit(8)))
   ])

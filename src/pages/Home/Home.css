@@ -14,23 +14,19 @@
   font-display: swap;
 }
 
-.layout:has(> .main-content > .home-page:not([hidden])) {
-  background-color: #f3edff;
-}
-
 .home-page {
+  overflow-x: clip;
   --home-font-heading: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
   font-family: "DM Sans", var(--font-main);
   padding-bottom: clamp(28px, 6vw, 76px);
+  padding-inline: clamp(16px, 2vw, 40px);
   width: 100%;
   min-width: 0;
 }
 
 .home-page > .container {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 24px;
+  max-width: none;
 }
 
 .home-page .home-section {
@@ -82,6 +78,16 @@
   margin: 0;
 }
 
+.home-page .categories-grid .category-card {
+  grid-template-rows: auto 1fr;
+}
+
+.home-page .categories-grid .category-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--category-photo-ratio, 4 / 3);
+}
+
 @media (min-width: 1024px) {
   .home-page .categories-grid:has(> :nth-child(7):last-child) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -93,6 +99,7 @@
 
   .home-page .categories-grid:has(> :nth-child(7):last-child) > .home-card:nth-child(n + 5) {
     grid-column: span 4;
+    --category-photo-ratio: 16 / 9;
   }
 }
 
@@ -250,16 +257,13 @@
 }
 
 @media (max-width: 599px) {
-  .home-page > .container {
-    padding-inline: 16px;
-  }
-
   .home-page .categories-grid {
     gap: 12px;
   }
 
   .home-page .categories-grid > .home-card:nth-child(7):last-child {
     grid-column: 1 / -1;
+    --category-photo-ratio: 16 / 9;
   }
 
   .home-page .products-grid {
@@ -283,7 +287,9 @@
 
 .home-page .home-featured-group {
   grid-area: 1 / 1;
+  grid-template-columns: repeat(var(--featured-columns), minmax(0, 1fr));
   align-content: start;
+  gap: clamp(12px, 1.5vw, 22px);
 }
 
 .home-featured-group[data-active="false"] {
@@ -358,11 +364,6 @@
 }
 
 @media (max-width: 599px) {
-  .home-page .home-featured-group {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
   .home-featured .product-card .product-info {
     padding-inline: 9px;
   }
@@ -387,9 +388,24 @@
     animation: home-featured-card-drop 720ms linear var(--featured-delay, 0ms) both;
   }
 
-  .home-featured-group .home-card:nth-child(2) { --featured-delay: 115ms; }
-  .home-featured-group .home-card:nth-child(3) { --featured-delay: 230ms; }
-  .home-featured-group .home-card:nth-child(4) { --featured-delay: 345ms; }
+  .home-featured-deck[data-direction="left"] {
+    --featured-direction: -1;
+  }
+
+  [data-direction="right"] .home-featured-group > :nth-child(2),
+  [data-direction="left"] .home-featured-group > :nth-last-child(2) { --featured-delay: 115ms; }
+
+  [data-direction="right"] .home-featured-group > :nth-child(3),
+  [data-direction="left"] .home-featured-group > :nth-last-child(3) { --featured-delay: 230ms; }
+
+  [data-direction="right"] .home-featured-group > :nth-child(4),
+  [data-direction="left"] .home-featured-group > :nth-last-child(4) { --featured-delay: 345ms; }
+
+  [data-direction="right"] .home-featured-group > :nth-child(5),
+  [data-direction="left"] .home-featured-group > :nth-last-child(5) { --featured-delay: 460ms; }
+
+  [data-direction="right"] .home-featured-group > :nth-child(6),
+  [data-direction="left"] .home-featured-group > :nth-last-child(6) { --featured-delay: 575ms; }
 
   .home-featured-deck[data-entered="true"] .home-featured-group .home-card:focus-within {
     opacity: 1 !important;
@@ -400,13 +416,13 @@
 @keyframes home-featured-card-drop {
   0% {
     opacity: 0;
-    transform: translate(-18px, 26px) rotate(-5deg);
+    transform: translate(calc(-18px * var(--featured-direction, 1)), 26px) rotate(calc(-5deg * var(--featured-direction, 1)));
     animation-timing-function: cubic-bezier(.19, 1, .35, 1);
   }
 
   54% {
     opacity: 1;
-    transform: translate(5px, -7px) rotate(5deg);
+    transform: translate(calc(5px * var(--featured-direction, 1)), -7px) rotate(calc(5deg * var(--featured-direction, 1)));
     animation-timing-function: cubic-bezier(.55, .02, .78, .35);
   }
 
@@ -416,7 +432,7 @@
   }
 
   86% {
-    transform: translateY(-2px) rotate(-.65deg);
+    transform: translateY(-2px) rotate(calc(-.65deg * var(--featured-direction, 1)));
   }
 
   100% {

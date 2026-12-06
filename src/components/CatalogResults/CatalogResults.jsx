@@ -117,27 +117,10 @@ function CatalogContent({
 
   if (loading) {
     return renderLayout(
-      <section
-        className="catalog-results"
-        aria-label="Productos"
-        aria-busy="true"
-      >
-        <p className="catalog-status" role="status">
-          Cargando productos...
-        </p>
-
-        <div
-          className="products-grid"
-          aria-hidden="true"
-        >
-          {Array.from({ length: 8 }, (_, index) => (
-            <div
-              key={index}
-              className="catalog-skeleton"
-            />
-          ))}
-        </div>
-      </section>
+      <PageLoader
+        compact
+        label={searchTerm ? "Buscando productos" : "Cargando productos"}
+      />
     )
   }
 

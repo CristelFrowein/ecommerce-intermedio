@@ -5,6 +5,7 @@ import {
 } from "react"
 
 import { toast } from "react-toastify"
+import PageLoader from "../../components/PageLoader/PageLoader"
 
 import {
   createSlug,
@@ -472,7 +473,7 @@ function ContentAdmin({ type }) {
       </div>
 
       {loading ? (
-        <p role="status">Cargando...</p>
+        <PageLoader compact label={isCategories ? "Cargando categorías" : "Cargando banners"} />
       ) : !loadError && items.length === 0 ? (
         <p className="content-empty">
           {isCategories

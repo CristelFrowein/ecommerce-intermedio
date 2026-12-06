@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { onIdTokenChanged, signOut } from "firebase/auth"
 import { auth } from "../../services/firebase"
 import LoginAdmin from "./LoginAdmin"
+import PageLoader from "../../components/PageLoader/PageLoader"
 import AdminPanel from "./AdminPanel"
 
 export default function AdminPage() {
@@ -21,7 +22,7 @@ export default function AdminPage() {
     return () => { generation++; unsubscribe() }
   }, [])
 
-  if (role === "loading") return <p role="status">Verificando sesión…</p>
+  if (role === "loading") return <PageLoader label="Verificando sesión" />
   if (role === "guest") return <LoginAdmin />
   return (
     <div className="container">
