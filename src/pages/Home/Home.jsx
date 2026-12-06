@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { FiChevronLeft, FiChevronRight, FiPause, FiPlay } from "react-icons/fi"
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi"
 
 import { getHomeProducts } from "../../services/productService"
 import { subscribeContent } from "../../services/contentService"
@@ -52,7 +52,7 @@ function getFeaturedGroupSize() {
   if (window.matchMedia(FEATURED_TABLET).matches) return 3
   return 6
 }
-const FEATURED_INTERVAL = 8500
+const FEATURED_INTERVAL = 4500
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 function FeaturedProducts({ products }) {
@@ -62,8 +62,8 @@ function FeaturedProducts({ products }) {
   const [inView, setInView] = useState(!canObserve)
   const [groupSize, setGroupSize] = useState(getFeaturedGroupSize)
   const [{ start, direction }, setGroup] = useState({ start: 0, direction: "right" })
-  const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
+  const [manual, setManual] = useState(false)
+  const [hasCardFocus, setHasCardFocus] = useState(false)
   const [pageVisible, setPageVisible] = useState(() =>
     typeof document === "undefined" || !document.hidden
   )
@@ -73,7 +73,7 @@ function FeaturedProducts({ products }) {
 
   const pageCount = Math.ceil(products.length / groupSize)
   const activePage = Math.min(Math.floor(start / groupSize), pageCount - 1)
-  const autoplay = pageCount > 1 && !paused && !reducedMotion
+  const autoplay = pageCount > 1 && !manual && !reducedMotion
 
   useEffect(() => {
     if (!canObserve) return
@@ -122,14 +122,14 @@ function FeaturedProducts({ products }) {
   }, [groupSize, pageCount])
 
   useEffect(() => {
-    if (!autoplay || !inView || !pageVisible || hovered) return
+    if (!autoplay || !inView || !pageVisible || hasCardFocus) return
 
     const timer = window.setTimeout(() => advance(1), FEATURED_INTERVAL)
     return () => window.clearTimeout(timer)
-  }, [activePage, advance, autoplay, hovered, inView, pageVisible])
+  }, [activePage, advance, autoplay, hasCardFocus, inView, pageVisible])
 
   function changePage(step) {
-    setPaused(true)
+    setManual(true)
     advance(step)
   }
 
@@ -141,14 +141,10 @@ function FeaturedProducts({ products }) {
         data-entered={hasEntered}
         data-direction={direction}
         style={{ "--featured-columns": groupSize }}
-        onPointerEnter={event => {
-          if (event.pointerType === "mouse") setHovered(true)
+        onFocus={() => setHasCardFocus(true)}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setHasCardFocus(false)
         }}
-        onPointerLeave={event => {
-          if (event.pointerType === "mouse") setHovered(false)
-        }}
-        onPointerDownCapture={() => setPaused(true)}
-        onFocusCapture={() => setPaused(true)}
       >
         {Array.from({ length: pageCount }, (_, index) => {
           const groupStart = index * groupSize
@@ -185,17 +181,6 @@ function FeaturedProducts({ products }) {
           <button type="button" onClick={() => changePage(1)} aria-label="Grupo siguiente">
             <FiChevronRight aria-hidden="true" />
           </button>
-
-          {!reducedMotion && (
-            <button
-              type="button"
-              onClick={() => setPaused(previous => !previous)}
-              aria-label={paused ? "Reanudar rotación" : "Pausar rotación"}
-              title={paused ? "Reanudar rotación" : "Pausar rotación"}
-            >
-              {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
-            </button>
-          )}
         </div>
       )}
     </div>
