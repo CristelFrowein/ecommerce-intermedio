@@ -223,7 +223,7 @@ function ProductCard({ product }) {
             disabled={isOutOfStock}
             onClick={handleAddToCart}
           >
-            {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
+            Agregar al carrito
           </button>
 
           <Link
