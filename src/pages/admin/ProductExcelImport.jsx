@@ -9,7 +9,7 @@ import {
   checkNewProductNames, getImportProducts, saveImportedProducts
 } from "../../services/productImportService"
 import {
-  buildImportPreview, IMPORT_FIELDS, IMPORT_STATUS, importConflicts,
+  ALL_IMPORT_CATEGORIES, buildImportPreview, IMPORT_FIELDS, IMPORT_STATUS, importConflicts,
   matchesImportSearch, readProductExcel, searchText
 } from "../../utils/productExcelImport"
 import { formatMoney } from "../../utils/cartUtils"
@@ -20,6 +20,7 @@ import "./ProductExcelImport.css"
 const PAGE_SIZE = 50
 const BATCH_SIZE = 100
 const EMPTY_SAVED = new Map()
+const ALL_CATEGORIES_OPTION = { value: ALL_IMPORT_CATEGORIES, label: "Todas las categorías" }
 
 function formatPrice(price) {
   return price === "" || price == null || !Number.isFinite(Number(price))
@@ -27,7 +28,7 @@ function formatPrice(price) {
     : formatMoney(price)
 }
 
-function ImportRow({ row, products, categoryName, selected, conflicts, onSelect, onChange }) {
+function ImportRow({ row, products, categories, allCategories, categoryName, selected, conflicts, onSelect, onChange }) {
   const { source, existing, options, number, status } = row
   const [editorOpen, setEditorOpen] = useState(false)
   const canEdit = row.inScope && status !== "saved"
@@ -43,7 +44,6 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
   }
 
   const commerce = {
-
     oldPrice: valueFor("oldPrice"),
     featured: ["si", "true", "1", "activo", "activa"].includes(searchText(valueFor("featured")))
   }
@@ -61,7 +61,7 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
       </td>
       <td role="cell" className="pro-import-product">
         <strong>{String(source.name || "Sin nombre")}</strong>
-        <small>Fila {number}{row.sourceCategory && ` · ${row.sourceCategory}`}</small>
+        <small>Fila {number}{(row.categoryName || row.sourceCategory) && ` · ${row.categoryName || row.sourceCategory}`}</small>
         {existing && <small>En catálogo · {existing.name}</small>}
       </td>
       <td role="cell" className="pro-import-price pro-import-price--current">
@@ -80,7 +80,21 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
         {conflicts && (
           <small className="pro-import-error">Conflicto con filas {[...conflicts].join(", ")}.</small>
         )}
-        {!row.inScope && !row.mapped && (
+        {!row.inScope && allCategories && (
+          <label className="pro-import-row-category">
+            Categoría de destino
+            <select
+              value=""
+              onChange={event => onChange(number, { category: event.target.value })}
+            >
+              <option value="" disabled>Seleccioná una categoría</option>
+              {categories.map(category => (
+                <option key={category.slug} value={category.slug}>{category.name || category.slug}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!row.inScope && !allCategories && (
           <button
             type="button"
             className="pro-import-button pro-import-button--quiet"
@@ -119,13 +133,13 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
                   </optgroup>
                 </select>
               </label>
-              {row.options.useCategory && (
+              {(options.useCategory || options.category) && (
                 <button
                   type="button"
                   className="pro-import-button pro-import-button--quiet"
-                  onClick={() => onChange(number, { ...options, useCategory: false })}
+                  onClick={() => onChange(number, {})}
                 >
-                  Deshacer asignación a {categoryName}
+                  Deshacer asignación a {row.categoryName}
                 </button>
               )}
               {status !== "review" && IMPORT_FIELDS.filter(([field]) => ["name", "price", "stock", "image", "description", "active", "images"].includes(field)).map(([field, label]) => {
@@ -148,7 +162,8 @@ function ImportRow({ row, products, categoryName, selected, conflicts, onSelect,
                   <label key={field}>
                     {label}
                     {field === "description" || field === "images"
-                      ? <textarea rows={2} value={Array.isArray(value) ? JSON.stringify(value) : value}
+                      ? <textarea rows={2} value={Array.isArray(value) ? value.join("\n") : value}
+                          placeholder={field === "images" ? "Una URL por línea" : undefined}
                           onChange={event => edit(field, event.target.value)} />
                       : <input
                           value={value}
@@ -189,8 +204,10 @@ export default function ProductExcelImport() {
   const fileInput = useRef(null)
 
   const activeCategory = categoryState.categories.find(item => item.slug === category)
-  const categoryName = activeCategory?.name || category
-  const canLoad = Boolean(activeCategory) && !categoryState.loading && !categoryState.error
+  const allCategories = category === ALL_IMPORT_CATEGORIES
+  const categoryName = allCategories ? ALL_CATEGORIES_OPTION.label : activeCategory?.name || category
+  const canLoad = !categoryState.loading && !categoryState.error &&
+    (allCategories ? categoryState.categories.length > 0 : Boolean(activeCategory))
   const preview = useMemo(() => data
     ? buildImportPreview(data.rows, data.products, categoryState.categories, category, rowOptions, saved)
     : [], [data, categoryState.categories, category, rowOptions, saved])
@@ -198,9 +215,9 @@ export default function ProductExcelImport() {
     const terms = searchText(search).split(" ").filter(Boolean)
     return preview.filter(row =>
       (!statusFilter || row.status === statusFilter) &&
-      (!terms.length || matchesImportSearch(row, terms, categoryName))
+      (!terms.length || matchesImportSearch(row, terms))
     )
-  }, [preview, search, statusFilter, categoryName])
+  }, [preview, search, statusFilter])
   const marked = preview.filter(row => row.selectable && selected.has(row.number))
   const conflicts = importConflicts(marked)
   const pages = Math.max(1, Math.ceil(matchingRows.length / PAGE_SIZE))
@@ -221,13 +238,13 @@ export default function ProductExcelImport() {
     setProgress(null)
   }
 
-  async function compare(nextFile) {
+  async function compare(nextFile, scope = category) {
     if (operation.current) return
     operation.current = true
     resetPreview()
     setBusy("Comparando Excel…")
     try {
-      const slug = categoryState.validateCategory(category)
+      const slug = scope === ALL_IMPORT_CATEGORIES ? undefined : categoryState.validateCategory(scope)
       const rows = await readProductExcel(nextFile)
       const products = await getImportProducts(slug)
       products.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"))
@@ -256,32 +273,42 @@ export default function ProductExcelImport() {
 
   async function apply() {
     if (operation.current || !marked.length || conflicts.size) return
-    try {
-      categoryState.validateCategory(category)
-    } catch (failure) {
-      setError(failure.message)
-      return
+    const groups = new Map()
+    for (const row of marked) {
+      const slug = row.product.category
+      if (!groups.has(slug)) groups.set(slug, [])
+      groups.get(slug).push(row)
     }
 
     const creates = marked.filter(row => !row.existing).length
     const updates = marked.length - creates
     const summary = `${creates} ${creates === 1 ? "producto nuevo" : "productos nuevos"} y ${updates} ${updates === 1 ? "actualización" : "actualizaciones"}`
-    if (!window.confirm(`¿Guardar ${summary} en ${categoryName}?`)) return
+    const destination = allCategories ? `${groups.size} ${groups.size === 1 ? "categoría" : "categorías"}` : categoryName
+    if (!window.confirm(`¿Guardar ${summary} en ${destination}?`)) return
 
     operation.current = true
     setError("")
     setProgress({ done: 0, total: marked.length })
     setBusy("Guardando en Firebase…")
     try {
-      checkNewProductNames(marked, await getImportProducts(category))
-      for (let offset = 0; offset < marked.length; offset += BATCH_SIZE) {
-        const batch = marked.slice(offset, offset + BATCH_SIZE)
-        await saveImportedProducts(batch, activeCategory)
-        setSaved(previous => new Map([
-          ...previous,
-          ...batch.map(row => [row.number, { ...row, status: "saved", selectable: false }])
-        ]))
-        setProgress({ done: offset + batch.length, total: marked.length })
+      const destinations = await Promise.all([...groups].map(async ([slug, rows]) => {
+        categoryState.validateCategory(slug)
+        checkNewProductNames(rows, await getImportProducts(slug))
+        return { category: categoryState.categories.find(item => item.slug === slug), rows }
+      }))
+
+      let done = 0
+      for (const { category: destination, rows } of destinations) {
+        for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
+          const batch = rows.slice(offset, offset + BATCH_SIZE)
+          await saveImportedProducts(batch, destination)
+          setSaved(previous => new Map([
+            ...previous,
+            ...batch.map(row => [row.number, { ...row, status: "saved", selectable: false }])
+          ]))
+          done += batch.length
+          setProgress({ done, total: marked.length })
+        }
       }
     } catch (failure) {
       setError(failure.message || "No se pudieron guardar los productos.")
@@ -308,9 +335,12 @@ export default function ProductExcelImport() {
             id={`${id}-category`}
             value={category}
             categoryState={categoryState}
+            extraOption={ALL_CATEGORIES_OPTION}
             onChange={slug => {
-              resetPreview()
               setCategory(slug)
+              setSearch("")
+              if (file && slug) compare(file, slug)
+              else resetPreview()
             }}
           />
         </div>
@@ -354,8 +384,9 @@ export default function ProductExcelImport() {
             <p>
               Usá la primera hoja con encabezados. Para dar de alta productos, completá nombre y precio.
               También podés incluir categoría, stock, imagen, descripción y activo (Sí/No).
-              Las celdas vacías conservan los valores existentes. Las filas sin categoría usan el destino elegido.
-              Abrí una fila en la vista previa para agregar características, variantes u ofertas.
+              En Galería, pegá una URL por línea. Las celdas vacías conservan los valores existentes.
+              Si elegís una categoría, las filas sin categoría usan ese destino.
+              Con «Todas las categorías», usá el destino de cada fila o elegilo en la vista previa.
             </p>
           </details>
           {file && (
@@ -399,6 +430,9 @@ export default function ProductExcelImport() {
             <h3>Vista previa</h3>
             <div className="pro-import-counts" aria-live="polite">
               <span>{matchingRows.length} de {preview.length} filas</span>
+              {data.rows.length > preview.length && (
+                <span>{data.rows.length - preview.length} fuera de la categoría</span>
+              )}
               <span className="pro-import-count--selected">{marked.length} seleccionadas</span>
             </div>
           </div>
@@ -463,7 +497,7 @@ export default function ProductExcelImport() {
             </p>
           )}
           {matchingRows.length === 0 ? (
-            <p className="pro-import-empty" role="status"><FiSearch aria-hidden="true" /> No hay filas que coincidan con tu búsqueda.</p>
+            <p className="pro-import-empty" role="status"><FiSearch aria-hidden="true" /> {preview.length ? "No hay filas que coincidan con los filtros." : "El Excel no tiene filas para la categoría elegida."}</p>
           ) : (
             <div className="pro-import-table-wrap">
               <table className="pro-import-table" role="table" aria-label="Tabla del Excel">
@@ -479,7 +513,9 @@ export default function ProductExcelImport() {
                     <ImportRow
                       key={row.number}
                       row={row}
-                      products={data.products}
+                      products={data.products.filter(product => product.category === row.category)}
+                      categories={categoryState.categories}
+                      allCategories={allCategories}
                       categoryName={categoryName}
                       selected={Boolean(row.selectable) && selected.has(row.number)}
                       conflicts={conflicts.get(row.number)}

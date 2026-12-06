@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { renderProductPage } from "../api/product-page.js"
 import { offerInfo } from "../src/utils/commerce.js"
 import { productCommerceFields } from "../src/utils/productCommerce.js"
-import { buildImportPreview, parseProductSheet } from "../src/utils/productExcelImport.js"
+import { ALL_IMPORT_CATEGORIES, buildImportPreview, importConflicts, parseProductSheet } from "../src/utils/productExcelImport.js"
 import { productMatchesAdminFilters } from "../src/utils/productAdminFilters.js"
 import { whatsappOrderUrl } from "../src/utils/whatsappOrder.js"
 
@@ -39,6 +39,55 @@ test("el panel busca por nombre o ID y conserva el filtro de destacados", () => 
   const product = { id: "lampara-01", name: "Lámpara LED", featured: true, stock: 2 }
   assert.ok(productMatchesAdminFilters(product, { search: "LED", features: "featured" }))
   assert.ok(!productMatchesAdminFilters(product, { search: "LED", stock: "unavailable" }))
+})
+
+test("la comparación por categoría aísla coincidencias y permite resolver filas sin destino", () => {
+  const categories = [{ name: "Librería", slug: "libreria" }, { name: "Regalería", slug: "regaleria" }]
+  const products = [
+    { id: "a", name: "Caja", category: "libreria", price: 100, stock: 1 },
+    { id: "b", name: "Caja", category: "regaleria", price: 200, stock: 1 }
+  ]
+  const rows = parseProductSheet([
+    ["nombre", "categoría", "precio", "id"],
+    ["Caja", "Librería", 110, ""],
+    ["Caja", "Regalería", 220, ""],
+    ["Moño", "", 300, ""],
+    ["Bolsa", "Desconocida", 400, ""],
+    ["Caja grande", "Librería", 500, "b"]
+  ])
+  const compare = (scope, options = {}) => buildImportPreview(rows, products, categories, scope, options, new Map())
+  const single = compare("libreria")
+  assert.deepEqual(single.map(row => row.number), [2, 4, 5, 6])
+  assert.equal(single[1].product.category, "libreria")
+  assert.equal(single[2].status, "invalid")
+  assert.equal(single[3].status, "review")
+  assert.ok(single[3].suggestions.every(({ product }) => product.category === "libreria"))
+
+  const all = compare(ALL_IMPORT_CATEGORIES, { 5: { category: "regaleria" } })
+  assert.deepEqual(all.slice(0, 2).map(row => row.existing.id), ["a", "b"])
+  assert.ok(all.slice(0, 2).every(row => row.similarRows.length === 0))
+  assert.equal(importConflicts(all.slice(0, 2)).size, 0)
+  assert.equal(all[2].status, "invalid")
+  assert.equal(all[3].product.category, "regaleria")
+})
+
+test("la galería acepta una URL, varias líneas y planillas anteriores", () => {
+  const categories = [{ name: "Papelería", slug: "papeleria" }]
+  const one = "https://example.com/a.jpg?x=a,b"
+  const two = "https://example.com/b.jpg"
+  const rows = parseProductSheet([
+    ["nombre", "precio", "galería"],
+    ["Lápiz", 100, one],
+    ["Cuaderno", 200, `${one}\r\n${two}\n${one}`],
+    ["Cartulina", 300, JSON.stringify([two])],
+    ["Regla", 400, "enlace-incompleto"]
+  ])
+  const preview = buildImportPreview(rows, [], categories, "papeleria", {}, new Map())
+  assert.deepEqual(preview[0].product.images, [one])
+  assert.equal(preview[0].product.image, one)
+  assert.deepEqual(preview[1].product.images, [one, two])
+  assert.deepEqual(preview[2].product.images, [two])
+  assert.equal(preview[3].status, "invalid")
 })
 
 test("WhatsApp recibe el subtotal de productos y la modalidad de entrega", () => {

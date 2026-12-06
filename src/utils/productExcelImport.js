@@ -2,6 +2,8 @@ import { sameProductValue } from "./commerce.js"
 import { productCommerceFields } from "./productCommerce.js"
 import { normalizeProductImages, validateProductNumbers } from "./productValidation.js"
 
+export const ALL_IMPORT_CATEGORIES = "*"
+
 export const IMPORT_FIELDS = [
   ["name", "Nombre", ["nombre", "producto"]],
   ["category", "Categoría", ["categoria"]],
@@ -24,7 +26,6 @@ export const IMPORT_STATUS = {
   review: "Revisar coincidencia",
   unchanged: "Sin cambios",
   invalid: "Revisar fila",
-  outside: "Fuera de la categoría",
   saved: "Guardado"
 }
 
@@ -94,23 +95,29 @@ function importActive(value) {
   throw new Error("Indicá si el producto está activo con Sí o No.")
 }
 
-export function importProductList(field, source, existing, edits = {}) {
-  const incoming = edits[field] ?? source[field]
+function importGallery(source, existing, edits) {
+  const incoming = edits.images ?? source.images
   if (!Array.isArray(incoming) && !text(incoming)) {
-    return Object.hasOwn(edits, field) ? [] : existing?.[field] || []
+    return Object.hasOwn(edits, "images") ? [] : existing?.images || []
   }
 
-  let value = incoming
-  if (!Array.isArray(value)) {
-    try {
-      value = JSON.parse(text(incoming))
-    } catch {
-      const label = IMPORT_FIELDS.find(([key]) => key === field)?.[1] ?? field
-      throw new Error(`La columna «${label}» necesita un listado JSON válido.`)
+  let urls = incoming
+  if (!Array.isArray(urls)) {
+    const value = text(urls)
+    if (value.startsWith("[")) {
+      try {
+        urls = JSON.parse(value)
+      } catch {
+        throw new Error("Revisá la galería. Podés pegar una URL por línea.")
+      }
+    } else {
+      urls = value.split(/[\r\n]+/u)
     }
   }
-  if (!Array.isArray(value) || value.length > 100) throw new Error(`Revisá la lista de ${field}.`)
-  return value
+  if (!Array.isArray(urls) || urls.length > 100 || urls.some(url => typeof url !== "string")) {
+    throw new Error("La galería admite hasta 100 URLs, una por línea.")
+  }
+  return urls
 }
 
 function productChanges(source, existing, edits, category) {
@@ -132,8 +139,7 @@ function productChanges(source, existing, edits, category) {
     oldPrice: importNumber(edits.oldPrice ?? (text(source.oldPrice) ? source.oldPrice : existing?.oldPrice)),
     featured: importActive(edits.featured ?? (text(source.featured) ? source.featured : existing?.featured === true))
   }, price)
-  let images = importProductList("images", source, existing, edits)
-  if (images.some(url => typeof url !== "string")) throw new Error("La galería necesita una lista de URLs.")
+  let images = importGallery(source, existing, edits)
   if (image !== text(existing?.image) && !text(source.images) && !Object.hasOwn(edits, "images")) {
     images = [...(image ? [image] : []), ...images.filter(url => url !== existing?.image && url !== image)]
   }
@@ -170,9 +176,64 @@ function nameSuggestions(name, tokenIndex, tokenCounts) {
 }
 
 export function buildImportPreview(rows, products, categories, category, rowOptions, saved) {
+  const categoryAliases = new Map()
+  for (const entry of categories) {
+    for (const key of new Set([categoryKey(entry.name), categoryKey(entry.slug)])) {
+      if (!key) continue
+      if (!categoryAliases.has(key)) categoryAliases.set(key, [])
+      categoryAliases.get(key).push(entry.slug)
+    }
+  }
+
+  const categoriesBySlug = new Map(categories.map(entry => [entry.slug, entry]))
+  const all = category === ALL_IMPORT_CATEGORIES
+  const productsByCategory = new Map()
+  for (const product of products) {
+    if (!productsByCategory.has(product.category)) productsByCategory.set(product.category, [])
+    productsByCategory.get(product.category).push(product)
+  }
+  const rowsByCategory = new Map()
+  const resolved = new Map(saved)
+
+  for (const row of rows) {
+    if (resolved.has(row.number)) continue
+    const options = rowOptions[row.number] ?? {}
+    const sourceCategory = text(row.source.category)
+    const aliases = categoryAliases.get(categoryKey(sourceCategory)) ?? []
+    const mapped = categoriesBySlug.has(sourceCategory) ? sourceCategory : aliases.length === 1 ? aliases[0] : ""
+    if (!all && mapped && mapped !== category) continue
+
+    const destination = all ? options.category || mapped : mapped || (!sourceCategory || options.useCategory ? category : "")
+    const categoryName = categoriesBySlug.get(destination)?.name || destination
+    const base = { ...row, options, sourceCategory, category: destination, categoryName, suggestions: [], similarRows: [] }
+    if (!destination || !categoriesBySlug.has(destination)) {
+      resolved.set(row.number, {
+        ...base,
+        inScope: false,
+        status: "invalid",
+        message: sourceCategory
+          ? `Revisá la categoría «${sourceCategory}». Elegí un destino existente para esta fila.`
+          : "Elegí la categoría de destino para esta fila."
+      })
+      continue
+    }
+
+    if (!rowsByCategory.has(destination)) rowsByCategory.set(destination, [])
+    rowsByCategory.get(destination).push({ ...base, inScope: true })
+  }
+
+  for (const [slug, group] of rowsByCategory) {
+    for (const row of buildCategoryPreview(group, productsByCategory.get(slug) ?? [], slug)) {
+      resolved.set(row.number, row)
+    }
+  }
+
+  return rows.flatMap(row => resolved.has(row.number) ? [resolved.get(row.number)] : [])
+}
+
+function buildCategoryPreview(rows, products, category) {
   const byId = new Map(products.map(product => [product.id, product]))
   const byName = new Map()
-  const byExcelName = new Map()
   const tokenIndex = new Map()
   const tokenCounts = new Map()
   for (const product of products) {
@@ -186,44 +247,16 @@ export function buildImportPreview(rows, products, categories, category, rowOpti
       tokenIndex.get(token).push(product)
     }
   }
-  const categoryAliases = new Map()
-  for (const entry of categories) {
-    for (const key of new Set([categoryKey(entry.name), categoryKey(entry.slug)])) {
-      if (!key) continue
-      if (!categoryAliases.has(key)) categoryAliases.set(key, [])
-      categoryAliases.get(key).push(entry.slug)
-    }
+
+  const byExcelName = new Map()
+  for (const row of rows) {
+    const key = productKey(row.source.name)
+    if (!byExcelName.has(key)) byExcelName.set(key, [])
+    byExcelName.get(key).push(row.number)
   }
 
-  const scoped = rows.map(row => {
-    const options = rowOptions[row.number] ?? {}
-    const sourceCategory = text(row.source.category)
-    const slug = categories.find(entry => entry.slug === sourceCategory)?.slug
-    const aliases = categoryAliases.get(categoryKey(sourceCategory)) ?? []
-    const mapped = slug ?? (aliases.length === 1 ? aliases[0] : "")
-    const inScope = options.useCategory || !sourceCategory || mapped === category
-    if (inScope) {
-      const key = productKey(row.source.name)
-      if (!byExcelName.has(key)) byExcelName.set(key, [])
-      byExcelName.get(key).push(row.number)
-    }
-    return { ...row, options, sourceCategory, mapped, inScope }
-  })
-
-  return scoped.map(row => {
-    if (saved.has(row.number)) return saved.get(row.number)
-    const { source, options, sourceCategory, mapped, inScope } = row
-    const base = { ...row, suggestions: [], similarRows: [] }
-    if (!inScope) {
-      return {
-        ...base,
-        status: mapped ? "outside" : "invalid",
-        message: mapped
-          ? `La categoría «${sourceCategory}» corresponde a otra categoría del panel.`
-          : `Revisá la categoría «${sourceCategory}». Elegí un destino existente para esta fila.`
-      }
-    }
-
+  return rows.map(row => {
+    const { source, options } = row
     const name = options.edits?.name ?? source.name
     const key = productKey(source.name)
     const id = text(source.id)
@@ -236,7 +269,7 @@ export function buildImportPreview(rows, products, categories, category, rowOpti
       ? exact.map(product => ({ product, score: 1 }))
       : existing ? [] : nameSuggestions(name, tokenIndex, tokenCounts)
     const similarRows = key ? byExcelName.get(key).filter(number => number !== row.number) : []
-    const matched = { ...base, existing, suggestions, similarRows, exact: exact.length === 1 }
+    const matched = { ...row, existing, suggestions, similarRows, exact: exact.length === 1 }
 
     if (!existing && !options.target && (id || suggestions.length || similarRows.length)) {
       return { ...matched, status: "review", message: id && !direct ? "El ID no está en la categoría. Elegí un producto existente o confirmá el alta." : "Elegí un producto existente o confirmá el alta." }
@@ -292,11 +325,11 @@ export function importConflicts(selected) {
   return conflicts
 }
 
-export function matchesImportSearch(row, terms, categoryName) {
+export function matchesImportSearch(row, terms) {
   const searchable = searchText([
     row.number, ...Object.values(row.source), ...Object.values(row.options.edits ?? {}),
     row.existing?.name, row.existing?.price, row.product?.price, row.product?.stock,
-    row.inScope ? categoryName : "", row.message, IMPORT_STATUS[row.status]
+    row.categoryName, row.message, IMPORT_STATUS[row.status]
   ].join(" "))
   return terms.every(term => searchable.includes(term))
 }

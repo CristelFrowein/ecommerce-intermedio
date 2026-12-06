@@ -8,7 +8,8 @@ function ProductCategorySelect({
   onChange,
   categoryState,
   disabled = false,
-  searchable = false
+  searchable = false,
+  extraOption
 }) {
   const {
     categories,
@@ -32,6 +33,7 @@ function ProductCategorySelect({
     !loading &&
     !error &&
     selectedValue !== "" &&
+    selectedValue !== extraOption?.value &&
     !categories.some(
       category => category.slug === selectedValue
     )
@@ -84,6 +86,8 @@ function ProductCategorySelect({
         <option value="">
           {placeholder}
         </option>
+
+        {extraOption && <option value={extraOption.value}>{extraOption.label}</option>}
 
         {unknown && (
           <option

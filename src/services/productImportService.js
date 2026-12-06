@@ -5,8 +5,9 @@ import { db } from "./firebase"
 import { importIdentity, productKey } from "../utils/productExcelImport"
 
 export async function getImportProducts(category) {
-  const products = query(collection(db, "products"), where("category", "==", category))
-  const snapshot = await getDocsFromServer(products)
+  const products = collection(db, "products")
+  const catalog = category ? query(products, where("category", "==", category)) : products
+  const snapshot = await getDocsFromServer(catalog)
   return snapshot.docs.map(item => ({ ...item.data(), id: item.id }))
 }
 
@@ -54,6 +55,10 @@ function sameValue(current, previous, field) {
 }
 
 export async function saveImportedProducts(rows, category) {
+  if (rows.some(row => row.product.category !== category.slug ||
+    (row.existing && row.existing.category !== category.slug))) {
+    throw new Error("Hay productos fuera de la categoría de destino. Volvé a comparar el archivo.")
+  }
   const categoryRef = doc(db, "categories", category.id)
 
   await runTransaction(db, async transaction => {

@@ -24,10 +24,11 @@ export default function AdminPage() {
 
   if (role === "loading") return <PageLoader label="Verificando sesión" />
   if (role === "guest") return <LoginAdmin />
+  if (role === "admin") return <AdminPanel onSignOut={() => signOut(auth)} />
   return (
     <div className="container">
       <button className="admin-back" onClick={() => signOut(auth)}>Cerrar sesión</button>
-      {role === "admin" ? <AdminPanel /> : <p role="alert">Tu cuenta no tiene acceso al panel.</p>}
+      <p role="alert">Tu cuenta no tiene acceso al panel.</p>
     </div>
   )
 }

@@ -1068,7 +1068,7 @@
 
 .product-active:hover {
   border-color: var(--color-primary-light);
-  background: #f5f7f3;
+  background: #fbf9ff;
 }
 
 .product-active input {

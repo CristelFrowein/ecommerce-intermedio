@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { createElement, useState } from "react"
+import { FiArrowLeft, FiEdit3, FiFileText, FiGrid, FiImage, FiLogOut, FiPackage } from "react-icons/fi"
 
 import ProductsAdmin from "./ProductsAdmin"
 import ProductForm from "./ProductForm"
@@ -10,37 +11,37 @@ import "./admin.css"
 const sections = [
   {
     id: "products",
-    icon: "🛍",
+    icon: FiPackage,
     title: "Productos",
     description: "Ver y editar"
   },
   {
     id: "create",
-    icon: "➕",
+    icon: FiEdit3,
     title: "Crear producto",
     description: "Agregar nuevo"
   },
   {
     id: "import",
-    icon: "📊",
+    icon: FiFileText,
     title: "Importar Excel",
     description: "Comparar y actualizar productos"
   },
   {
     id: "categories",
-    icon: "🗂",
+    icon: FiGrid,
     title: "Categorías",
     description: "Crear, editar y ordenar"
   },
   {
     id: "banners",
-    icon: "🖼",
+    icon: FiImage,
     title: "Banners",
     description: "Administrar el inicio"
   }
 ]
 
-function AdminPanel() {
+function AdminPanel({ onSignOut }) {
   const [view, setView] = useState("menu")
 
   function backToMenu() {
@@ -49,29 +50,25 @@ function AdminPanel() {
 
   return (
     <div className="admin-container container">
-      <h1 className="admin-title">
-        Panel Admin
-      </h1>
+      <header className="admin-header">
+        <h1 className="admin-title">Panel de administración</h1>
+        <button type="button" className="admin-sign-out" onClick={onSignOut}>
+          <FiLogOut aria-hidden="true" /> Cerrar sesión
+        </button>
+      </header>
 
       {view === "menu" ? (
         <div className="admin-menu">
-          {sections.map(section => (
+          {sections.map(({ id, icon: Icon, title, description }) => (
             <button
-              key={section.id}
+              key={id}
               type="button"
               className="admin-card-btn"
-              onClick={() => setView(section.id)}
+              onClick={() => setView(id)}
             >
-              <strong>
-                <span aria-hidden="true">
-                  {section.icon}
-                </span>{" "}
-                {section.title}
-              </strong>
-
-              <span>
-                {section.description}
-              </span>
+              <span className="admin-card-icon" aria-hidden="true">{createElement(Icon)}</span>
+              <strong>{title}</strong>
+              <span className="admin-card-description">{description}</span>
             </button>
           ))}
         </div>
@@ -82,7 +79,7 @@ function AdminPanel() {
             className="admin-back"
             onClick={backToMenu}
           >
-            ← Volver al menú
+            <FiArrowLeft aria-hidden="true" /> Volver al menú
           </button>
 
           {view === "products" && (
